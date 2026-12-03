@@ -88,19 +88,33 @@ const HeroSection = () => {
                 </BlurIn>
               </div>
               <div className="mt-8 md:ml-2 flex flex-col gap-3">
-                <Link
-                  href={config.resumeUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex-1"
-                >
-                  <BoxReveal delay={2} width="100%" >
-                    <Button className="flex items-center gap-2 w-full">
+                {config.resumeEnabled ? (
+                  <Link
+                    href={config.resumeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1"
+                  >
+                    <BoxReveal delay={2} width="100%">
+                      <Button className="flex items-center gap-2 w-full">
+                        <File size={24} />
+                        <p>Resume</p>
+                      </Button>
+                    </BoxReveal>
+                  </Link>
+                ) : (
+                  <BoxReveal delay={2} width="100%">
+                    <Button
+                      disabled
+                      aria-disabled="true"
+                      title="Resume sẽ được cập nhật sớm"
+                      className="flex items-center gap-2 w-full opacity-60 cursor-not-allowed"
+                    >
                       <File size={24} />
-                      <p>Resume</p>
+                      <p>Resume (soon)</p>
                     </Button>
                   </BoxReveal>
-                </Link>
+                )}
                 <div className="md:self-start flex gap-3">
                   <Tooltip delayDuration={300}>
                     <TooltipTrigger asChild>

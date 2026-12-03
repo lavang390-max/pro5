@@ -26,6 +26,8 @@ const config = {
   site: "https://ngocthang.site",
   resumeUrl:
     "https://drive.google.com/file/d/1O97WCk2DrO9x6SHOqf7LvRbmHkMgGIb4/view?usp=sharing",
+  // Tạm khóa nút Resume. Đổi thành true khi link Resume đã sẵn sàng.
+  resumeEnabled: false,
 
   get ogImg() {
     return this.site + "/assets/seo/og-image.png";
