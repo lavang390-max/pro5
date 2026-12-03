@@ -1,0 +1,56 @@
+<svg width="1200" height="800" viewBox="0 0 1200 800" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="800" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#070B14"/>
+      <stop offset="55%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#090D16"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(860 220) rotate(90) scale(340)">
+      <stop stop-color="#38BDF8" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(340 580) rotate(90) scale(300)">
+      <stop stop-color="#818CF8" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#818CF8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cardGrad" x1="470" y1="160" x2="730" y2="560" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#0B1120"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="800" fill="url(#bg)"/>
+  <rect width="1200" height="800" fill="url(#glow1)"/>
+  <rect width="1200" height="800" fill="url(#glow2)"/>
+
+  <!-- Subtle grid -->
+  <g opacity="0.14" stroke="#94A3B8" stroke-width="1">
+    <path d="M0 160H1200M0 320H1200M0 480H1200M0 640H1200"/>
+    <path d="M240 0V800M480 0V800M720 0V800M960 0V800"/>
+  </g>
+
+  <!-- Hanging Lanyard Strap -->
+  <path d="M600 0 C596 70 612 120 600 175" stroke="#1E293B" stroke-width="34" stroke-linecap="round"/>
+  <path d="M600 0 C596 70 612 120 600 175" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="34" stroke-dasharray="6 10"/>
+  <rect x="582" y="168" width="36" height="24" rx="6" fill="#CBD5E1"/>
+
+  <!-- 3D Badge Card -->
+  <g transform="rotate(-4 600 380)">
+    <rect x="460" y="195" width="280" height="390" rx="24" fill="url(#cardGrad)" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="2.5"/>
+    <rect x="556" y="216" width="88" height="12" rx="6" fill="#070B14"/>
+    <circle cx="600" cy="325" r="56" fill="#0F172A" stroke="#38BDF8" stroke-width="3"/>
+    <text x="600" y="338" text-anchor="middle" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="34" font-weight="700">3D</text>
+    <rect x="515" y="410" width="170" height="14" rx="7" fill="#E2E8F0" fill-opacity="0.85"/>
+    <rect x="540" y="438" width="120" height="10" rx="5" fill="#38BDF8" fill-opacity="0.7"/>
+    <rect x="500" y="480" width="200" height="34" rx="10" fill="#FFFFFF" fill-opacity="0.06" stroke="#FFFFFF" stroke-opacity="0.1"/>
+    <rect x="500" y="526" width="200" height="34" rx="10" fill="#FFFFFF" fill-opacity="0.06" stroke="#FFFFFF" stroke-opacity="0.1"/>
+  </g>
+
+  <!-- Floating code pills -->
+  <rect x="120" y="170" width="210" height="44" rx="22" fill="#0F172A" stroke="#38BDF8" stroke-opacity="0.4"/>
+  <text x="225" y="198" text-anchor="middle" fill="#7DD3FC" font-family="ui-monospace, monospace" font-size="18">CatmullRomCurve3</text>
+
+  <rect x="850" y="520" width="230" height="44" rx="22" fill="#0F172A" stroke="#818CF8" stroke-opacity="0.45"/>
+  <text x="965" y="548" text-anchor="middle" fill="#C7D2FE" font-family="ui-monospace, monospace" font-size="18">Spring Physics 60fps</text>
+</svg>
+

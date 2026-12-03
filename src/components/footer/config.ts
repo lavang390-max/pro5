@@ -1,11 +1,19 @@
 const footer: { title: string; href: string }[] = [
   {
-    title: "Blog",
-    href: "/blogs",
+    title: "About",
+    href: "/about",
   },
   {
-    title: "Newsletter",
-    href: "/news",
+    title: "Projects",
+    href: "/projects",
+  },
+  {
+    title: "Blog",
+    href: "/blog",
+  },
+  {
+    title: "Contact",
+    href: "/contact",
   },
 ];
 

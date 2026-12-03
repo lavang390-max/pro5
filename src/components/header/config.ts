@@ -8,8 +8,8 @@ const links: Link[] = [
   },
   {
     title: 'About',
-    href: '/#about',
-    thumbnail: '/assets/nav-link-previews/about.png'
+    href: '/about',
+    thumbnail: '/assets/projects-screenshots/portfolio/navbar.png'
   },
   {
     title: 'Skills',
@@ -21,20 +21,10 @@ const links: Link[] = [
     href: '/#projects',
     thumbnail: '/assets/nav-link-previews/projects.png'
   },
-  // {
-  //   title: 'Skills',
-  //   href: '/skills',
-  //   thumbnail: '/assets/nav-link-previews/skills.png'
-  // },
-  // {
-  //   title: 'Testimonials',
-  //   href: '/testimonials',
-  //   thumbnail: '/assets/nav-link-previews/testimonials.png'
-  // },
   {
-    title: 'Blogs',
-    href: '/blogs',
-    thumbnail: '/assets/nav-link-previews/blog.png',
+    title: 'Blog',
+    href: '/blog',
+    thumbnail: '/assets/projects-screenshots/portfolio/landing.png',
   },
   {
     title: 'Contact',

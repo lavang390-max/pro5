@@ -3,31 +3,41 @@
 import { useInView } from "framer-motion";
 import React, { useRef } from "react";
 import { Button } from "../ui/button";
-import { SiGithub, SiInstagram, SiLinkedin, SiTwitter } from "react-icons/si";
-import { Linkedin } from "lucide-react";
+import {
+  SiFacebook,
+  SiGithub,
+  SiInstagram,
+  SiLinkedin,
+  SiTwitter,
+} from "react-icons/si";
 import { config } from "@/data/config";
 import Link from "next/link";
 
 const BUTTONS = [
   {
-    name: "Github",
+    name: "GitHub",
     href: config.social.github,
-    icon: <SiGithub size={"24"} color={"#fff"} />,
+    icon: <SiGithub className="w-5 h-5" />,
   },
   {
     name: "LinkedIn",
     href: config.social.linkedin,
-    icon: <SiLinkedin size={"24"} color={"#fff"} />,
+    icon: <SiLinkedin className="w-5 h-5" />,
   },
   {
     name: "Twitter",
     href: config.social.twitter,
-    icon: <SiTwitter size={"24"} color={"#fff"} />,
+    icon: <SiTwitter className="w-5 h-5" />,
   },
   {
     name: "Instagram",
     href: config.social.instagram,
-    icon: <SiInstagram size={"24"} color={"#fff"} />,
+    icon: <SiInstagram className="w-5 h-5" />,
+  },
+  {
+    name: "Facebook",
+    href: config.social.facebook,
+    icon: <SiFacebook className="w-5 h-5" />,
   },
 ];
 
@@ -35,11 +45,19 @@ const SocialMediaButtons = () => {
   const ref = useRef<HTMLDivElement>(null);
   const show = useInView(ref, { once: true });
   return (
-    <div ref={ref} className="z-10">
+    <div ref={ref} className="z-10 flex items-center gap-1">
       {show &&
         BUTTONS.map((button) => (
-          <Link href={button.href} key={button.name} target="_blank">
-            <Button variant={"ghost"}>{button.icon}</Button>
+          <Link
+            href={button.href}
+            key={button.name}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={button.name}
+          >
+            <Button variant={"ghost"} size="icon" aria-label={button.name}>
+              {button.icon}
+            </Button>
           </Link>
         ))}
     </div>

@@ -1,117 +1,173 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import React from "react";
-// @ts-ignore
-import { Splide, SplideSlide } from "@splidejs/react-splide";
-import "@splidejs/react-splide/css/core";
+import React, { useMemo, useState } from "react";
+import projects, { Project } from "@/data/projects";
+import { ArrowUpRight, Github } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  Modal,
+  ModalBody,
+  ModalClose,
+  ModalContent,
+  ModalFooter,
+  ModalTrigger,
+} from "@/components/ui/animated-modal";
+import SmoothScroll from "@/components/smooth-scroll";
+import { FloatingDock } from "@/components/ui/floating-dock";
 
-import "@splidejs/react-splide/css";
-
-const PROJECTS = [
-  {
-    id: 1,
-    name: "Coding Ducks",
-    description: `Dive into CodingDucks, a fusion of CodePen's creative playground with LeetCode's problem-solving realm.
-Whether you're a newbie or a seasoned coder, join the community to paddle through coding adventures and let your
-creativity soar.`,
-    link: "https://www.codingducks.live",
-    images: [
-      "/assets/projects-screenshots/codingducks/1.png",
-      "/assets/projects-screenshots/codingducks/2.png",
-      "/assets/projects-screenshots/codingducks/3.png",
-      "/assets/projects-screenshots/codingducks/4.png",
-      "/assets/projects-screenshots/codingducks/5.png",
-    ],
-  },
-  {
-    id: 2,
-    name: "Ghost Chat",
-    description: `GhostChat is an anonymous messaging app that allows users to connect without revealing their identities. 
-Join the community for intriguing conversations and mysterious encounters.`,
-    link: "https://ghostchatt.vercel.app/",
-    images: [
-      "/assets/projects-screenshots/ghostchat/1.png",
-      "/assets/projects-screenshots/ghostchat/2.png",
-      "/assets/projects-screenshots/ghostchat/3.png",
-      "/assets/projects-screenshots/ghostchat/4.png",
-    ],
-  },
-  {
-    id: 3,
-    name: "Coupon Luxury",
-    description: `Welcome to CouponLuxury, your destination for exclusive discounts and savings. Explore the platform to find the
-best deals on luxury brands and products. Join our savvy community of shoppers and unlock access to premium coupons.`,
-    link: "https://www.couponluxury.com/",
-    images: [
-      "/assets/projects-screenshots/couponluxury/1.png",
-      "/assets/projects-screenshots/couponluxury/2.png",
-      "/assets/projects-screenshots/couponluxury/3.png",
-      "/assets/projects-screenshots/couponluxury/4.png",
-      "/assets/projects-screenshots/couponluxury/5.png",
-    ],
-  },
-  {
-    id: 4,
-    name: "JNTUA Results Analyser",
-    description: `the go-to app for JNTUA students, empowering them to analyze, compare, and view classwise results effortlessly.
-     Dive into your academic journey with ease, track your progress, and gain valuable insights.`,
-    link: "/projects/4",
-    images: ["/assets/projects-screenshots/jra/1.png"],
-  },
-];
 function Page() {
+  const [selectedCategory, setSelectedCategory] = useState<string>("All");
+
+  const categories = useMemo(
+    () => ["All", ...Array.from(new Set(projects.map((p) => p.category)))],
+    []
+  );
+
+  const filteredProjects = useMemo(
+    () =>
+      selectedCategory === "All"
+        ? projects
+        : projects.filter((p) => p.category === selectedCategory),
+    [selectedCategory]
+  );
+
   return (
-    <>
-      <div className="container mx-auto md:px-[50px] xl:px-[150px] text-zinc-300 h-full">
-        <h1 className="text-4xl mt-[100px] mb-[50px]">Projects</h1>
-        <ul className="grid  md:grid-cols-2 lg:grid-cols-3 gap-10 place-content-around ">
-          {PROJECTS.map((project) => (
-            <li
-              className="w-[300px] h-[400px] border-[.5px] rounded-md border-zinc-600"
-              key={project.id}
-              style={{ backdropFilter: "blur(2px)" }}
+    <div className="container mx-auto px-4 md:px-[50px] xl:px-[140px] text-zinc-800 dark:text-zinc-200 min-h-screen pt-28 pb-20">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+        <div>
+          <h1 className="text-4xl md:text-5xl font-bold">Projects</h1>
+          <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-2">
+            Explore featured builds, tech stacks, and live previews.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {categories.map((category) => (
+            <Button
+              key={category}
+              variant={selectedCategory === category ? "default" : "outline"}
+              size="sm"
+              onClick={() => setSelectedCategory(category)}
             >
-              <div className="h-[200px]">
-                <Splide
-                  options={{
-                    type: "loop",
-                    interval: 3000,
-                    autoplay: true,
-                    speed: 2000,
-                    perMove: 1,
-                    rewind: true,
-                    easing: "cubic-bezier(0.25, 1, 0.5, 1)",
-                    arrows: false,
-                  }}
-                  aria-label="My Favorite Images"
-                >
-                  {project.images.map((image) => (
-                    <SplideSlide key={image}>
-                      <Image
-                        src={image}
-                        alt={`screenshot of "${project.name}`}
-                        className="w-[300px] h-[200px] rounded-md bg-zinc-900 "
-                        width={300}
-                        height={400}
-                        style={{ height: "200px" }}
-                      />
-                    </SplideSlide>
-                  ))}
-                </Splide>
-              </div>
-              <div className="p-4 text-zinc-300">
-                <h2 className="text-xl">{project.name}</h2>
-                <p className="mt-2 text-xs text-zinc-500">
-                  {project.description}
-                </p>
-              </div>
-            </li>
+              {category}
+            </Button>
           ))}
-        </ul>
+        </div>
       </div>
-    </>
+
+      <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {filteredProjects.map((project) => (
+          <li
+            key={project.id}
+            className="flex flex-col border border-zinc-300 dark:border-zinc-700 rounded-xl overflow-hidden bg-white/60 dark:bg-zinc-950/60 backdrop-blur-sm hover:border-zinc-500 transition-colors"
+          >
+            <ProjectCard project={project} />
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
+
+const ProjectCard = ({ project }: { project: Project }) => {
+  const isInternal = project.live.startsWith("/");
+  return (
+    <Modal>
+      <div className="relative h-48 w-full overflow-hidden bg-zinc-900">
+        <Image
+          src={project.src}
+          alt={project.title}
+          fill
+          unoptimized={project.src.endsWith(".svg")}
+          className="object-cover hover:scale-105 transition-transform duration-300"
+        />
+        <span className="absolute top-3 left-3 text-xs bg-black/75 text-white px-2.5 py-1 rounded-full">
+          {project.category}
+        </span>
+      </div>
+      <div className="p-5 flex flex-col flex-1 justify-between gap-4">
+        <div>
+          <h2 className="text-xl font-semibold mb-2">{project.title}</h2>
+          <div className="flex flex-wrap gap-1.5">
+            {[...project.skills.frontend, ...project.skills.backend]
+              .slice(0, 5)
+              .map((skill) => (
+                <span
+                  key={skill.title}
+                  className="text-xs px-2 py-0.5 rounded-md border border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300"
+                >
+                  {skill.title}
+                </span>
+              ))}
+          </div>
+        </div>
+        <div className="flex items-center gap-2 pt-2">
+          <ModalTrigger className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-3 rounded-md text-xs font-medium">
+            Details
+          </ModalTrigger>
+          <Link
+            href={project.live}
+            target={isInternal ? undefined : "_blank"}
+            rel={isInternal ? undefined : "noopener noreferrer"}
+          >
+            <Button variant="outline" size="sm" className="gap-1">
+              {isInternal ? "Explore" : "Live"} <ArrowUpRight className="w-3.5 h-3.5" />
+            </Button>
+          </Link>
+          {project.github && (
+            <Link href={project.github} target="_blank" rel="noopener noreferrer">
+              <Button variant="outline" size="icon" className="h-9 w-9" aria-label="GitHub repository">
+                <Github className="w-4 h-4" />
+              </Button>
+            </Link>
+          )}
+        </div>
+      </div>
+
+      <ModalBody className="md:max-w-4xl md:max-h-[80%] overflow-auto">
+        <SmoothScroll isInsideModal={true}>
+          <ModalContent>
+            <h4 className="text-lg md:text-2xl text-neutral-600 dark:text-neutral-100 font-bold text-center mb-8">
+              {project.title}
+            </h4>
+            <div className="flex flex-col md:flex-row md:justify-evenly max-w-screen overflow-hidden md:overflow-visible">
+              {project.skills.frontend?.length > 0 && (
+                <div className="flex flex-row md:flex-col-reverse justify-center items-center gap-2 text-3xl mb-8">
+                  <p className="text-sm mt-1 text-neutral-600 dark:text-neutral-500">
+                    Frontend
+                  </p>
+                  <FloatingDock items={project.skills.frontend} />
+                </div>
+              )}
+              {project.skills.backend?.length > 0 && (
+                <div className="flex flex-row md:flex-col-reverse justify-center items-center gap-2 text-3xl mb-8">
+                  <p className="text-sm mt-1 text-neutral-600 dark:text-neutral-500">
+                    Backend
+                  </p>
+                  <FloatingDock items={project.skills.backend} />
+                </div>
+              )}
+            </div>
+            {project.content}
+          </ModalContent>
+        </SmoothScroll>
+        <ModalFooter className="gap-4">
+          <ModalClose className="px-3 py-1.5 bg-gray-200 text-black dark:bg-black dark:text-white border border-gray-300 dark:border-zinc-700 rounded-md text-sm">
+            Cancel
+          </ModalClose>
+          <Link
+            href={project.live}
+            target={isInternal ? undefined : "_blank"}
+            rel={isInternal ? undefined : "noopener noreferrer"}
+          >
+            <Button size="sm" className="gap-1">
+              {isInternal ? "Explore" : "Visit"} <ArrowUpRight className="w-4 h-4" />
+            </Button>
+          </Link>
+        </ModalFooter>
+      </ModalBody>
+    </Modal>
+  );
+};
 
 export default Page;

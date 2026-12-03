@@ -1,74 +1,76 @@
-# 🚀 My Portfolio Website
+# 🚀 Ngoc Thang — Portfolio
 
-Welcome to the repository for my personal portfolio website! This is where I showcase my skills, projects, and a bit of my personality through jaw-dropping 3D animations, slick interactions, and fluid motion. If you're into creative web design, you're in the right place.
+Portfolio cá nhân của **Ngoc Thang**, một Full-Stack Web Developer. Trang web mang trải nghiệm 3D tương tác: bàn phím cơ 3D với mỗi phím là một kỹ năng, thẻ tên đeo dây 3D có vật lý kéo–thả, cùng hiệu ứng chuyển động mượt và giao diện sáng/tối.
 
-![Portfolio Preview](https://github.com/Naresh-Khatri/Portfolio/blob/main/public/assets/projects-screenshots/portfolio/landing.png?raw=true)
+🔗 **Live:** https://ngocthang.site
 
-## 🔥 Features
+## ✨ Tính năng
 
-- **3D Animations**: Custom-made interactive keyboard using Spline with skills as keycaps that reveal titles and descriptions on hover.
-- **Slick Interactions**: Powered by GSAP and Framer Motion for smooth animations on scroll, hover, and element reveal.
-- **Space Theme**: Particles on a dark background to simulate a cosmic environment, making the experience out of this world.
-- **Responsive Design**: Fully responsive across all devices to ensure the best user experience.
-- **Innovative Web Design**: Combining creativity with functionality to push the boundaries of modern web design.
+- **Bàn phím 3D tương tác** — dựng bằng Spline + GSAP ScrollTrigger; rê chuột hoặc bấm vào từng keycap để xem kỹ năng.
+- **Thẻ tên đeo dây 3D** — làm bằng Three.js, có vật lý kéo–thả, lật thẻ và phóng to.
+- **Chuyển động mượt** — GSAP, Framer Motion và Lenis smooth scroll.
+- **Nền vũ trụ** — hiệu ứng particles trên nền tối.
+- **Responsive** — tối ưu cho cả desktop và mobile.
+- **Form liên hệ** — gửi email qua Resend, có kiểm tra dữ liệu (Zod), giới hạn tần suất và bẫy bot.
 
-## 🛠️ Tech Stack
+## 🛠️ Công nghệ
 
-- **Frontend**: Next.js, React, Tailwind CSS, Shadcn, Aceternity UI
-- **Animations**: GSAP, Framer Motion, Spline Runtime
-- **Misc**: Resend, Socketio, Zod
+- **Frontend:** Next.js, React, TypeScript, Tailwind CSS, shadcn/ui, Aceternity UI
+- **3D & Animation:** Spline, Three.js, GSAP, Framer Motion, Lenis
+- **Khác:** Resend, Socket.IO, Zod
 
-## 🚀 Getting Started
+## 🚀 Chạy dự án
 
-### Prerequisites
+### Yêu cầu
 
-- Node.js (v14+)
-- npm or yarn
+- Node.js (v18+)
+- npm
 
-### Installation
+### Cài đặt
 
-1. Clone the repository:
-
-    ```bash
-    git clone https://github.com/thangdautom
-    ```
-
-2. Navigate to the project directory:
+1. Clone repository:
 
     ```bash
-    cd Portfolio
+    git clone https://github.com/lavang390-max/portfolio.git
+    cd portfolio
     ```
 
-3. Install dependencies:
+2. Cài dependencies:
 
     ```bash
     npm install
-    # or
-    yarn install
     ```
 
-4. Run the development server:
+3. (Tuỳ chọn) Tạo file `.env.local` để bật các dịch vụ:
+
+    ```bash
+    # Gửi email từ form liên hệ (không có thì form chạy ở chế độ demo)
+    RESEND_API_KEY=your_resend_key
+
+    # Con trỏ realtime của khách (tuỳ chọn)
+    NEXT_PUBLIC_WS_URL=your_socket_server_url
+
+    # Thống kê Umami (tuỳ chọn)
+    UMAMI_DOMAIN=your_umami_script_url
+    UMAMI_SITE_ID=your_site_id
+    ```
+
+4. Chạy server phát triển:
 
     ```bash
     npm run dev
-    # or
-    yarn dev
     ```
 
-5. Open [http://localhost:3000](http://localhost:3000) in your browser to see the magic!
+5. Mở [http://localhost:3000](http://localhost:3000) để xem.
 
-## 🚀 Deployment
+## 🚀 Deploy
 
-This site is deployed on Vercel. For your own deployment, follow these steps:
+Trang được deploy trên Vercel. Để tự deploy: push code lên GitHub, kết nối repo với Vercel và cấu hình các biến môi trường ở trên.
 
-1. Push your code to a GitHub repository.
-2. Connect your repository to Vercel.
-3. Vercel will handle the deployment process.
+## 🙏 Ghi công
 
-## 🤝 Contributing
-
-If you'd like to contribute or suggest improvements, feel free to open an issue or submit a pull request. All contributions are welcome!
+Giao diện ban đầu dựa trên template portfolio mã nguồn mở của [Naresh Khatri](https://github.com/Naresh-Khatri/Portfolio) (giấy phép MIT), sau đó được chỉnh sửa và phát triển lại.
 
 ## 📄 License
 
-This project is open source and available under the [MIT License](LICENSE).
+Mã nguồn mở theo [giấy phép MIT](LICENSE).

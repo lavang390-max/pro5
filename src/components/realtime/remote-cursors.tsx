@@ -16,7 +16,7 @@ const RemoteCursors = () => {
   const { x, y } = useMouse({ allowPage: true });
   useEffect(() => {
     if (typeof window === "undefined" || !socket || isMobile) return;
-    socket.on("cursor-changed", (data) => {
+    const handleCursorChanged = (data: User) => {
       setUsers((prev: UserMap) => {
         const newMap = new Map(prev);
         if (!prev.has(data.socketId)) {
@@ -28,28 +28,31 @@ const RemoteCursors = () => {
         }
         return newMap;
       });
-    });
-    socket.on("users-updated", (data: User[]) => {
+    };
+    const handleUsersUpdated = (data: User[]) => {
       const newMap = new Map();
       data.forEach((user) => {
         newMap.set(user.socketId, { ...user });
       });
       setUsers(newMap);
-    });
-    return () => {
-      socket.off("cursor-changed");
     };
-  }, [socket, isMobile]);
-  const handleMouseMove = useThrottle((x, y) => {
+    socket.on("cursor-changed", handleCursorChanged);
+    socket.on("users-updated", handleUsersUpdated);
+    return () => {
+      socket.off("cursor-changed", handleCursorChanged);
+      socket.off("users-updated", handleUsersUpdated);
+    };
+  }, [socket, isMobile, setUsers]);
+  const handleMouseMove = useThrottle((mx: number, my: number) => {
     socket?.emit("cursor-change", {
-      pos: { x, y },
+      pos: { x: mx, y: my },
       socketId: socket.id,
     });
   }, 200);
   useEffect(() => {
     if (isMobile) return;
     handleMouseMove(x, y);
-  }, [x, y, isMobile]);
+  }, [x, y, isMobile, handleMouseMove]);
   const users = Array.from(_users.values());
   return (
     <div className="h-0 z-10 relative">
@@ -108,10 +111,9 @@ const Cursor = ({
       const t = setTimeout(() => {
         setMsgText("");
         clearTimeout(t);
-        // setShowText(false);
       }, timeToRead);
     }
-  }, [msgs]);
+  }, [msgs, socketId]);
 
   return (
     <motion.div
@@ -138,7 +140,7 @@ const Cursor = ({
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: -7 }}
             exit={{ opacity: 0, y: -20 }}
-            className="text-xs rounded-xl w-fit p-2 px-4 ml-4 cursor-can-hover cursor-can-hover cursor-can-hover cursor-can-hover"
+            className="text-xs rounded-xl w-fit p-2 px-4 ml-4 cursor-can-hover"
             style={{
               backgroundColor: color + "f0",
             }}

@@ -9,7 +9,10 @@ import { sleep } from "@/lib/utils";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { usePreloader } from "./preloader";
 import { useTheme } from "next-themes";
-import { useRouter } from "next/navigation";
+import {
+  PortfolioSection,
+  useSkillInspector,
+} from "@/contexts/skill-inspector";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -108,7 +111,7 @@ const STATES = {
   },
 };
 
-type Section = "hero" | "about" | "skills" | "projects" | "contact";
+type Section = PortfolioSection;
 
 const AnimatedBackground = () => {
   const { isLoading, bypassLoading } = usePreloader();
@@ -117,8 +120,13 @@ const AnimatedBackground = () => {
   const splineContainer = useRef<HTMLDivElement>(null);
   const [splineApp, setSplineApp] = useState<Application>();
 
-  const [selectedSkill, setSelectedSkill] = useState<Skill | null>(null);
-  const [activeSection, setActiveSection] = useState<Section>("hero");
+  const {
+    selectedSkill,
+    setSelectedSkill,
+    activeSection,
+    setActiveSection,
+    requestedSkill,
+  } = useSkillInspector();
   const [bongoAnimation, setBongoAnimation] = useState<{
     start: () => void;
     stop: () => void;
@@ -144,7 +152,7 @@ const AnimatedBackground = () => {
     } else {
       if (!selectedSkill || selectedSkill.name !== e.target.name) {
         const skill = SKILLS[e.target.name as SkillNames];
-        setSelectedSkill(skill);
+        if (skill) setSelectedSkill(skill);
       }
     }
   };
@@ -154,7 +162,23 @@ const AnimatedBackground = () => {
     if (!selectedSkill || !splineApp) return;
     splineApp.setVariable("heading", selectedSkill.label);
     splineApp.setVariable("desc", selectedSkill.shortDescription);
-  }, [selectedSkill]);
+  }, [selectedSkill, splineApp]);
+
+  // bounce 3D keycap when a skill pill is clicked in SkillsSection
+  useEffect(() => {
+    if (!requestedSkill || !splineApp) return;
+    splineApp.setVariable("heading", requestedSkill.label);
+    splineApp.setVariable("desc", requestedSkill.shortDescription);
+    const keycap = splineApp.findObjectByName(requestedSkill.name);
+    if (!keycap) return;
+    const baseY = keycap.position.y;
+    gsap.killTweensOf(keycap.position);
+    gsap.fromTo(
+      keycap.position,
+      { y: baseY + 60 },
+      { y: baseY, duration: 0.6, ease: "bounce.out" }
+    );
+  }, [requestedSkill, splineApp]);
 
   // handle keyboard heading and desc visibility
   useEffect(() => {
@@ -206,6 +230,7 @@ const AnimatedBackground = () => {
     handleGsapAnimations();
     setBongoAnimation(getBongoAnimation());
     setKeycapAnimtations(getKeycapsAnimation());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [splineApp]);
 
   useEffect(() => {
@@ -279,16 +304,21 @@ const AnimatedBackground = () => {
       if (rotateKeyboard) rotateKeyboard.kill();
       if (teardownKeyboard) teardownKeyboard.kill();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeSection, splineApp]);
 
   const [keyboardRevealed, setKeyboardRevealed] = useState(false);
-  const router = useRouter();
   //reveal keycaps
   useEffect(() => {
-    const hash = activeSection === "hero" ? "#" : `#${activeSection}`;
-    router.push("/" + hash, { scroll: false });
+    if (typeof window !== "undefined") {
+      const hash = activeSection === "hero" ? "#" : `#${activeSection}`;
+      if (window.location.hash !== hash && !(activeSection === "hero" && window.location.hash === "")) {
+        window.history.replaceState(null, "", hash);
+      }
+    }
     if (!splineApp || isLoading || keyboardRevealed) return;
     revealKeyCaps();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [splineApp, isLoading, activeSection]);
   const revealKeyCaps = async () => {
     if (!splineApp) return;
@@ -298,7 +328,6 @@ const AnimatedBackground = () => {
     await sleep(400);
     kbd.visible = true;
     setKeyboardRevealed(true);
-    console.log(activeSection);
     gsap.fromTo(
       kbd?.scale,
       { x: 0.01, y: 0.01, z: 0.01 },
@@ -352,7 +381,8 @@ const AnimatedBackground = () => {
     splineApp.addEventListener("keyDown", (e) => {
       if (!splineApp) return;
       const skill = SKILLS[e.target.name as SkillNames];
-      if (skill) setSelectedSkill(skill);
+      if (!skill) return;
+      setSelectedSkill(skill);
       splineApp.setVariable("heading", skill.label);
       splineApp.setVariable("desc", skill.shortDescription);
     });
@@ -561,7 +591,13 @@ const AnimatedBackground = () => {
   };
   return (
     <>
-      <Suspense fallback={<div>Loading...</div>}>
+      <Suspense
+        fallback={
+          <div className="w-full h-full flex items-center justify-center text-xs text-zinc-500">
+            Loading 3D scene...
+          </div>
+        }
+      >
         <Spline
           ref={splineContainer}
           onLoad={(app: Application) => {

@@ -14,11 +14,15 @@ function SmoothScroll({ children, isInsideModal = false }: LenisProps) {
   });
 
   useEffect(() => {
-    document.addEventListener("DOMContentLoaded", () => {
+    const onLoad = () => {
       lenis?.stop();
       lenis?.start();
-    });
-  }, []);
+    };
+    document.addEventListener("DOMContentLoaded", onLoad);
+    return () => {
+      document.removeEventListener("DOMContentLoaded", onLoad);
+    };
+  }, [lenis]);
 
   return (
     <ReactLenis

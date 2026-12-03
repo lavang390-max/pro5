@@ -53,19 +53,29 @@ const SocketContextProvider = ({ children }: { children: ReactNode }) => {
 
   // SETUP SOCKET.IO
   useEffect(() => {
-    const username =  localStorage.getItem("username") || generateRandomCursor().name
-    const socket = io(process.env.NEXT_PUBLIC_WS_URL!, {
+    const wsUrl = process.env.NEXT_PUBLIC_WS_URL;
+    if (!wsUrl) return;
+
+    const username =
+      localStorage.getItem("username") || generateRandomCursor().name;
+    const socket = io(wsUrl, {
       query: { username },
     });
     setSocket(socket);
-    socket.on("connect", () => {});
-    socket.on("msgs-receive-init", (msgs) => {
-      setMsgs(msgs);
-    });
-    socket.on("msg-receive", (msgs) => {
-      setMsgs((p) => [...p, msgs]);
-    });
+
+    const handleInitMsgs = (initMsgs: Message[]) => {
+      setMsgs(initMsgs);
+    };
+    const handleReceiveMsg = (msg: Message) => {
+      setMsgs((p) => [...p, msg]);
+    };
+
+    socket.on("msgs-receive-init", handleInitMsgs);
+    socket.on("msg-receive", handleReceiveMsg);
+
     return () => {
+      socket.off("msgs-receive-init", handleInitMsgs);
+      socket.off("msg-receive", handleReceiveMsg);
       socket.disconnect();
     };
   }, []);

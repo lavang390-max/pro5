@@ -28,19 +28,20 @@ function useTicker(callback: any, paused: boolean) {
   }, [callback, paused]);
 }
 
-const EMPTY = {} as {
-  x: Function;
-  y: Function;
+type QuickSetters = {
+  x?: Function;
+  y?: Function;
   r?: Function;
   width?: Function;
-  rt?: Function;
   sx?: Function;
   sy?: Function;
 };
-function useInstance(value = {}) {
-  const ref = useRef(EMPTY);
+
+const EMPTY = Symbol("EMPTY");
+function useInstance<T>(value: T | (() => T)): T {
+  const ref = useRef<T | typeof EMPTY>(EMPTY);
   if (ref.current === EMPTY) {
-    ref.current = typeof value === "function" ? value() : value;
+    ref.current = typeof value === "function" ? (value as () => T)() : value;
   }
   return ref.current;
 }
@@ -82,7 +83,7 @@ function ElasticCursor() {
   // Save pos and velocity Objects
   const pos = useInstance(() => ({ x: 0, y: 0 }));
   const vel = useInstance(() => ({ x: 0, y: 0 }));
-  const set = useInstance();
+  const set = useInstance<QuickSetters>({});
 
   // Set GSAP quick setter Values on useLayoutEffect Update
   useLayoutEffect(() => {
@@ -92,33 +93,32 @@ function ElasticCursor() {
     set.sx = gsap.quickSetter(jellyRef.current, "scaleX");
     set.sy = gsap.quickSetter(jellyRef.current, "scaleY");
     set.width = gsap.quickSetter(jellyRef.current, "width", "px");
-  }, []);
+  }, [set]);
 
   // Start Animation loop
   const loop = useCallback(() => {
-    if (!set.width || !set.sx || !set.sy || !set.r) return;
+    if (!set.width || !set.sx || !set.sy || !set.r || !set.x || !set.y) return;
     // Calculate angle and scale based on velocity
-    var rotation = getAngle(+vel.x, +vel.y); // Mouse Move Angle
-    var scale = getScale(+vel.x, +vel.y); // Blob Squeeze Amount
+    const rotation = getAngle(+vel.x, +vel.y); // Mouse Move Angle
+    const scale = getScale(+vel.x, +vel.y); // Blob Squeeze Amount
 
     // Set GSAP quick setter Values on Loop Function
     if (!isHovering && !isLoading) {
       set.x(pos.x);
       set.y(pos.y);
-      set.width(50 + scale * 300);
+      set.width(CURSOR_DIAMETER + scale * 300);
       set.r(rotation);
       set.sx(1 + scale);
       set.sy(1 - scale * 2);
     } else {
       set.r(0);
     }
-  }, [isHovering, isLoading]);
+  }, [isHovering, isLoading, pos, set, vel]);
 
   const [cursorMoved, setCursorMoved] = useState(false);
   // Run on Mouse Move
   useLayoutEffect(() => {
     if (isMobile) return;
-    // Caluclate Everything Function
     const setFromEvent = (e: MouseEvent) => {
       if (!jellyRef.current) return;
       if (!cursorMoved) {
@@ -142,8 +142,6 @@ function ElasticCursor() {
           duration: 1.5,
           ease: "elastic.out(1, 0.3)",
         });
-
-        // return;
       } else {
         gsap.to(jellyRef.current, {
           borderRadius: 50,
@@ -152,21 +150,17 @@ function ElasticCursor() {
         });
         setIsHovering(false);
       }
-      // Mouse X and Y
-      const x = e.clientX;
-      const y = e.clientY;
+      const clientX = e.clientX;
+      const clientY = e.clientY;
 
-      // Animate Position and calculate Velocity with GSAP
       gsap.to(pos, {
-        x: x,
-        y: y,
+        x: clientX,
+        y: clientY,
         duration: 1.5,
         ease: "elastic.out(1, 0.5)",
         onUpdate: () => {
-          // @ts-ignore
-          vel.x = (x - pos.x) * 1.2;
-          // @ts-ignore
-          vel.y = (y - pos.y) * 1.2;
+          vel.x = (clientX - pos.x) * 1.2;
+          vel.y = (clientY - pos.y) * 1.2;
         },
       });
 
@@ -177,31 +171,39 @@ function ElasticCursor() {
     return () => {
       if (!isLoading) window.removeEventListener("mousemove", setFromEvent);
     };
-  }, [isLoading]);
+  }, [isLoading, isMobile, cursorMoved, loop, pos, vel]);
 
   useEffect(() => {
     if (!jellyRef.current) return;
-    jellyRef.current.style.height = "2rem"; // "8rem";
-    jellyRef.current.style.borderRadius = "1rem";
-    jellyRef.current.style.width = loadingPercent * 2 + "vw";
-  }, [loadingPercent]);
+    if (isLoading) {
+      jellyRef.current.style.height = "2rem";
+      jellyRef.current.style.borderRadius = "1rem";
+      jellyRef.current.style.width = loadingPercent * 2 + "vw";
+    } else {
+      jellyRef.current.style.width = `${CURSOR_DIAMETER}px`;
+      jellyRef.current.style.height = `${CURSOR_DIAMETER}px`;
+      jellyRef.current.style.borderRadius = "50%";
+    }
+  }, [loadingPercent, isLoading]);
 
   useTicker(loop, isLoading || !cursorMoved || isMobile);
   if (isMobile) return null;
-  // Return UI
   return (
     <>
       <div
         ref={jellyRef}
         id={"jelly-id"}
         className={cn(
-          `w-[${CURSOR_DIAMETER}px] h-[${CURSOR_DIAMETER}px] border-2 border-black dark:border-white`,
-          "jelly-blob fixed left-0 top-0 rounded-lg z-[999] pointer-events-none will-change-transform",
+          "border-2 border-black dark:border-white",
+          "jelly-blob fixed left-0 top-0 rounded-full z-[999] pointer-events-none will-change-transform",
           "translate-x-[-50%] translate-y-[-50%]"
         )}
         style={{
+          width: CURSOR_DIAMETER,
+          height: CURSOR_DIAMETER,
           zIndex: 100,
           backdropFilter: "invert(100%)",
+          opacity: isLoading || cursorMoved ? 1 : 0,
         }}
       ></div>
       <div
@@ -210,6 +212,7 @@ function ElasticCursor() {
           top: y,
           left: x,
           backdropFilter: "invert(100%)",
+          opacity: cursorMoved && !isLoading ? 1 : 0,
         }}
       ></div>
     </>
